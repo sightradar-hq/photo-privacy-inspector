@@ -64,7 +64,7 @@ Shows the privacy-relevant data inside an image (metadata such as GPS location, 
 | `contextMenus` | Adds "Inspect photo privacy (EXIF, GPS, faces)" to the right-click menu on images, and "Blur faces in a screenshot of this page" on pages. These menu items are the extension's main entry points. |
 | `activeTab` | Screenshot mode captures the visible part of the current tab with chrome.tabs.captureVisibleTab, only after the user clicks the toolbar button or the menu item. activeTab gives this one-time access without a broad host permission. |
 | Optional host permissions (`http://*/*`, `https://*/*`) | Not granted at install. When a user inspects an image from a site that does not allow extensions to read its image files (no CORS header), the extension asks for permission for that one site only (for example https://photos.example.org/*), so it can download that image file and read its metadata on the device. The user can refuse and use screenshot mode instead, and can remove the permission at any time. |
-| Remote code | No. All JavaScript and WebAssembly is in the package. The face detection model is a bundled file. |
+| Remote code | No. All JavaScript and WebAssembly is in the package. The face detection models (YuNet and BlazeFace, via face-kit) are bundled files. |
 
 ## Privacy practices tab (Chrome Web Store)
 
