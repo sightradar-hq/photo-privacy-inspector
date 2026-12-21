@@ -1,0 +1,8 @@
+node_modules/
+src/vendor/
+dist/
+test-results/
+playwright-report/
+tests/fixtures/generated/
+evidence/
+listing/promo-src/
