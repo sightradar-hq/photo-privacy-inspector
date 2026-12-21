@@ -209,16 +209,23 @@ async function main() {
   state.format = detectFormat(bytes);
   state.mime = mime.split(";")[0] || formatMime(state.format);
   const blob = new Blob([bytes], { type: state.mime || "application/octet-stream" });
+  state.meta = mode === "screenshot" ? { raw: {}, summary: { fieldCount: 0, orientation: 1 } } : await readMetadata(bytes);
   try {
     state.bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
   } catch {
-    throw new Error(
-      state.format === "heic"
-        ? "This is a HEIC photo, which this browser cannot open. Its metadata is shown below, but it cannot be blurred here."
-        : "The browser could not open this file as a picture.",
+    // HEIC and TIFF: Chrome cannot draw them, but their metadata can still be shown.
+    state.metadataOnly = true;
+    $("loading").hidden = true;
+    $("stage").hidden = true;
+    renderMeta();
+    renderChips();
+    showNotice(
+      `<p><strong>This browser cannot display this ${escapeHtml(state.format === "unknown" ? "file" : state.format.toUpperCase())} file.</strong></p>
+       <p class="small">Its metadata is shown on the right, but faces cannot be found or blurred, and a clean copy cannot be saved here.</p>`,
     );
+    state.ready = true;
+    return;
   }
-  state.meta = mode === "screenshot" ? { raw: {}, summary: { fieldCount: 0, orientation: 1 } } : await readMetadata(bytes);
   editor.setImage(state.bitmap);
   redrawPreview();
   $("loading").hidden = true;
@@ -266,7 +273,9 @@ function renderChips() {
     if (s.owner) ul.append(chip(true, "Name or copyright", s.owner));
     if (s.description) ul.append(chip(true, "Description", s.description.slice(0, 80)));
   }
-  if (state.detectError) {
+  if (state.metadataOnly) {
+    ul.append(chip(false, "Faces", "not checked (the browser cannot display this file)"));
+  } else if (state.detectError) {
     ul.append(chip(true, "Faces", "detection failed: " + state.detectError));
   } else if (state.detectMs == null) {
     ul.append(chip(false, "Faces", "looking on your device…"));
@@ -305,7 +314,7 @@ function renderMeta() {
     dl.append(dt, dd);
   };
   for (const [key, label] of LABELS) if (s[key]) add(label, s[key]);
-  add("Size", `${state.bitmap.width} × ${state.bitmap.height} px, ${formatBytes(state.bytes.length)}`);
+  add("Size", (state.bitmap ? `${state.bitmap.width} × ${state.bitmap.height} px, ` : "") + formatBytes(state.bytes.length));
   add("Type", (state.format === "unknown" ? state.mime : state.format.toUpperCase()) || "unknown");
   const tbody = document.createElement("tbody");
   const raw = state.meta.raw;

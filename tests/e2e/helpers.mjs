@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 export const ROOT = new URL("../../", import.meta.url).pathname;
 export const GEN = ROOT + "tests/fixtures/generated/";
 
-const TYPES = { ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".html": "text/html; charset=utf-8" };
+const TYPES = { ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".tif": "image/tiff", ".html": "text/html; charset=utf-8" };
 
 /** Local fixture server. /cors/* sends Access-Control-Allow-Origin: *, /nocors/* does not. Logs every request. */
 export function startServer() {

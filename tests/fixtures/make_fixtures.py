@@ -84,6 +84,9 @@ open(os.path.join(OUT, "face-a-meta.png"), "wb").write(png)
 # WebP with EXIF + XMP
 buf = io.BytesIO(); face_b.save(buf, "WEBP", quality=90, exif=exif_bytes(), xmp=XMP[29:]); open(os.path.join(OUT, "face-b-meta.webp"), "wb").write(buf.getvalue())
 
+# TIFF with EXIF + GPS: Chrome cannot display it, the metadata must still show
+face_a.save(os.path.join(OUT, "face-a-gps.tif"), "TIFF", exif=exif_bytes())
+
 # No faces, no metadata
 Image.new("RGB", (800, 600), (90, 140, 200)).save(os.path.join(OUT, "sky.jpg"), "JPEG", quality=90)
 

@@ -1,6 +1,6 @@
 {
   "name": "photo-privacy-inspector",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Chrome and Edge extension: right-click any image to see its EXIF and GPS data, count faces on your device, strip metadata or blur faces and save.",
   "license": "MIT",

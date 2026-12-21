@@ -185,6 +185,15 @@ test("box editing: add, move, delete, and the saved file follows the edits", asy
   await page.close();
 });
 
+test("a file Chrome cannot display (TIFF): metadata still shown, no crash", async () => {
+  const { page, state } = await inspect(ext.context, ext.sw, `${srv.base}/cors/face-a-gps.tif`);
+  expect(state.error).toBeNull();
+  expect(state.summary.camera).toBe("TestCam X100");
+  expect(state.summary.gps.latitude).toBeCloseTo(48.85837, 4);
+  await expect(page.locator("#notice")).toContainText("cannot display");
+  await page.close();
+});
+
 test("a site that blocks extensions: the window asks for that one site", async () => {
   const { page, state } = await inspect(ext.context, ext.sw, `${srv.base}/nocors/face-a-gps.jpg`, { timeout: 15_000 }).catch(async (e) => {
     const p = ext.context.pages().find((x) => x.url().includes("nocors"));
