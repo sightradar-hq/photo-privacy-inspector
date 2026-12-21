@@ -1,4 +1,4 @@
-# Test evidence (headless Chromium on a Linux box, 22 Dec 2026, version 1.1.0 with face-kit 0.1.0)
+# Test evidence (headless Chromium on a Linux box, 22 Dec 2026, version 1.1.1 with face-kit 0.1.1)
 
 `scripts/ci-test.sh`: 8 unit tests and 17 end-to-end tests, all passed. Raw numbers below come from `evidence/metrics.json` of that run.
 
@@ -36,19 +36,19 @@
  },
  "blur:blur": {
   "faces": 4,
-  "detectMs": 111,
+  "detectMs": 115,
   "insideMean": 46.32,
   "outsideMean": 0.49
  },
  "blur:pixelate": {
   "faces": 4,
-  "detectMs": 136,
+  "detectMs": 121,
   "insideMean": 29.69,
   "outsideMean": 0.47
  },
  "blur:box": {
   "faces": 4,
-  "detectMs": 109,
+  "detectMs": 138,
   "insideMean": 97.68,
   "outsideMean": 0.5
  },
@@ -92,8 +92,8 @@
    "size": "900x900",
    "expected": 4,
    "found": 4,
-   "detectMs": 124,
-   "openToReadyMs": 364,
+   "detectMs": 109,
+   "openToReadyMs": 381,
    "heapMB": 8
   },
   "face-a-gps.jpg": {
@@ -114,9 +114,9 @@
    "size": "800x800",
    "expected": 1,
    "found": 2,
-   "detectMs": 109,
-   "openToReadyMs": 392,
-   "heapMB": 8
+   "detectMs": 118,
+   "openToReadyMs": 365,
+   "heapMB": 10
   },
   "face-b-rotated.jpg": {
    "boxes": [
@@ -130,9 +130,9 @@
    "size": "800x800",
    "expected": 1,
    "found": 1,
-   "detectMs": 98,
-   "openToReadyMs": 341,
-   "heapMB": 10
+   "detectMs": 121,
+   "openToReadyMs": 383,
+   "heapMB": 9
   },
   "group-progressive.jpg": {
    "boxes": [
@@ -164,8 +164,8 @@
    "size": "900x900",
    "expected": 4,
    "found": 4,
-   "detectMs": 120,
-   "openToReadyMs": 375,
+   "detectMs": 124,
+   "openToReadyMs": 385,
    "heapMB": 8
   },
   "face-a-meta.png": {
@@ -186,9 +186,9 @@
    "size": "800x800",
    "expected": 1,
    "found": 2,
-   "detectMs": 112,
-   "openToReadyMs": 358,
-   "heapMB": 9
+   "detectMs": 113,
+   "openToReadyMs": 410,
+   "heapMB": 10
   },
   "face-b-meta.webp": {
    "boxes": [
@@ -202,8 +202,8 @@
    "size": "800x800",
    "expected": 1,
    "found": 1,
-   "detectMs": 118,
-   "openToReadyMs": 375,
+   "detectMs": 134,
+   "openToReadyMs": 407,
    "heapMB": 11
   },
   "sky.jpg": {
@@ -211,16 +211,16 @@
    "size": "800x600",
    "expected": 0,
    "found": 0,
-   "detectMs": 106,
-   "openToReadyMs": 369,
+   "detectMs": 114,
+   "openToReadyMs": 389,
    "heapMB": 10
   },
   "mosaic-12mp.jpg": {
    "size": "4000x3000",
    "expected": 192,
    "found": 192,
-   "detectMs": 788,
-   "openToReadyMs": 1052,
+   "detectMs": 894,
+   "openToReadyMs": 1155,
    "recall": 1,
    "extraBoxes": 0,
    "heapMB": 10
@@ -229,34 +229,34 @@
    "size": "4000x3000",
    "expected": 48,
    "found": 57,
-   "detectMs": 789,
-   "openToReadyMs": 1029,
+   "detectMs": 898,
+   "openToReadyMs": 1156,
    "recall": 1,
    "extraBoxes": 9,
    "heapMB": 10
   }
  },
  "page50": {
-  "pageLoadMsWithExtension": 60,
+  "pageLoadMsWithExtension": 89,
   "inspectOpenToReadyMs": {
-   "median": 364,
-   "p95": 397,
-   "max": 467
+   "median": 378,
+   "p95": 414,
+   "max": 433
   },
   "detectMs": {
    "median": 111,
-   "p95": 125
+   "p95": 133
   },
   "serviceWorkerHeapMB": null
  },
  "screenshot": {
   "faces": 4,
-  "detectMs": 143,
+  "detectMs": 119,
   "insideMean": 46.23,
   "outsideMean": 0
  },
  "network": {
-  "requestsSeenInNetLog": 162,
+  "requestsSeenInNetLog": 163,
   "extensionRequestsToFixtureServer": 73,
   "extensionRequestsLeavingTheMachine": [],
   "extensionNonGetRequests": [],

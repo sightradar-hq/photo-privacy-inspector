@@ -2,7 +2,7 @@
 
 | Component | Version | Licence | Where |
 |---|---|---|---|
-| face-kit (`sightradar-face-kit`) | 0.1.0 | MIT | `vendor/face-kit/face-kit.js` |
+| face-kit (`sightradar-face-kit`) | 0.1.1 | MIT | `vendor/face-kit/face-kit.js` |
 | MediaPipe Tasks Vision (bundled in face-kit), JS and WASM | 1.5.0 | Apache-2.0 | `vendor/face-kit/`, `vendor/face-kit/mediapipe/` |
 | ONNX Runtime Web (WASM) | 1.31 | MIT | `vendor/face-kit/ort/` |
 | YuNet face detector (`yunet_2023mar.onnx`, OpenCV Zoo) | 2023mar | MIT | `vendor/face-kit/models/` |
