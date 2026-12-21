@@ -6,7 +6,7 @@ import { mkdirSync, rmSync, cpSync, readFileSync, writeFileSync, existsSync } fr
 const root = new URL("../", import.meta.url).pathname;
 const manifest = JSON.parse(readFileSync(root + "src/manifest.json", "utf8"));
 const v = manifest.version;
-if (!existsSync(root + "src/vendor/mediapipe/vision_bundle.mjs")) throw new Error("Run npm run vendor first");
+if (!existsSync(root + "src/vendor/face-kit/face-kit.js")) throw new Error("Run npm run vendor first");
 mkdirSync(root + "dist", { recursive: true });
 
 for (const target of ["chrome", "edge"]) {

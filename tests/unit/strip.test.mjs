@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import exifr from "exifr";
 import { stripMetadata, detectFormat, webpMetadata } from "../../src/lib/strip.js";
-import { planTiles, mergeFaces } from "../../src/lib/tiles.js";
 
 const G = new URL("../fixtures/generated/", import.meta.url);
 const load = (n) => new Uint8Array(readFileSync(new URL(n, G)));
@@ -68,18 +67,3 @@ test("non-lossless formats return null (re-encoded by the browser instead)", () 
   assert.equal(stripMetadata(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0])), null);
 });
 
-test("planTiles covers the image and stays under the cap", () => {
-  const t = planTiles(4000, 3000);
-  assert.ok(t.length <= 160, String(t.length));
-  assert.ok(t[0].full);
-  for (const x of t.slice(1)) {
-    assert.ok(x.x >= 0 && x.y >= 0 && x.x + x.size <= 4000 && x.y + x.size <= 3000);
-  }
-  assert.equal(planTiles(100, 100).length, 1);
-});
-
-test("mergeFaces joins duplicates and keeps separate faces", () => {
-  const f = (x, y, w, h, score = 0.9) => ({ box: { x, y, w, h }, score });
-  const merged = mergeFaces([f(10, 10, 100, 100), f(15, 12, 95, 100, 0.8), f(300, 10, 100, 100), f(30, 30, 40, 40, 0.7)]);
-  assert.equal(merged.length, 2);
-});

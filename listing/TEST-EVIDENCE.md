@@ -1,6 +1,6 @@
-# Test evidence (headless Chromium on a Linux box, 22 Dec 2026)
+# Test evidence (headless Chromium on a Linux box, 22 Dec 2026, version 1.1.0 with face-kit 0.1.0)
 
-`scripts/ci-test.sh`: 10 unit tests and 17 end-to-end tests, all passed. Raw numbers below come from `evidence/metrics.json` of that run.
+`scripts/ci-test.sh`: 8 unit tests and 17 end-to-end tests, all passed. Raw numbers below come from `evidence/metrics.json` of that run.
 
 ```json
 {
@@ -36,21 +36,21 @@
  },
  "blur:blur": {
   "faces": 4,
-  "detectMs": 288,
-  "insideMean": 42.55,
-  "outsideMean": 0.53
+  "detectMs": 111,
+  "insideMean": 46.32,
+  "outsideMean": 0.49
  },
  "blur:pixelate": {
   "faces": 4,
-  "detectMs": 269,
-  "insideMean": 25.4,
-  "outsideMean": 0.52
+  "detectMs": 136,
+  "insideMean": 29.69,
+  "outsideMean": 0.47
  },
  "blur:box": {
   "faces": 4,
-  "detectMs": 275,
-  "insideMean": 96.29,
-  "outsideMean": 0.56
+  "detectMs": 109,
+  "insideMean": 97.68,
+  "outsideMean": 0.5
  },
  "editor": {
   "movedBox": {
@@ -65,163 +65,145 @@
   "group-gps.jpg": {
    "boxes": [
     [
-     555,
+     136,
+     544,
+     176,
+     237
+    ],
+    [
+     145,
      135,
-     221,
-     220
+     145,
+     211
     ],
     [
-     138,
-     167,
+     570,
+     98,
      182,
-     181
+     260
     ],
     [
-     128,
-     592,
-     200,
-     200
-    ],
-    [
-     575,
-     613,
-     200,
-     207
+     589,
+     573,
+     192,
+     263
     ]
    ],
    "size": "900x900",
    "expected": 4,
    "found": 4,
-   "detectMs": 289,
-   "openToReadyMs": 556,
+   "detectMs": 124,
+   "openToReadyMs": 364,
    "heapMB": 8
   },
   "face-a-gps.jpg": {
    "boxes": [
     [
-     590,
-     172,
-     55,
-     54
+     230,
+     151,
+     299,
+     430
     ],
     [
-     215,
-     226,
-     351,
-     351
-    ],
-    [
-     42,
-     301,
-     54,
-     54
+     725,
+     15,
+     59,
+     74
     ]
    ],
    "size": "800x800",
    "expected": 1,
-   "found": 3,
-   "detectMs": 273,
-   "openToReadyMs": 529,
-   "heapMB": 10
+   "found": 2,
+   "detectMs": 109,
+   "openToReadyMs": 392,
+   "heapMB": 8
   },
   "face-b-rotated.jpg": {
    "boxes": [
     [
-     213,
-     229,
-     348,
-     348
+     216,
+     156,
+     307,
+     415
     ]
    ],
    "size": "800x800",
    "expected": 1,
    "found": 1,
-   "detectMs": 308,
-   "openToReadyMs": 534,
-   "heapMB": 9
+   "detectMs": 98,
+   "openToReadyMs": 341,
+   "heapMB": 10
   },
   "group-progressive.jpg": {
    "boxes": [
     [
-     506,
-     61,
-     91,
-     91
+     136,
+     544,
+     176,
+     237
     ],
     [
-     555,
-     134,
-     221,
-     220
+     145,
+     135,
+     145,
+     211
     ],
     [
-     138,
-     168,
+     570,
+     98,
      182,
-     180
+     260
     ],
     [
-     128,
-     594,
-     199,
-     198
-    ],
-    [
-     577,
-     615,
-     200,
-     207
+     590,
+     572,
+     191,
+     261
     ]
    ],
    "size": "900x900",
    "expected": 4,
-   "found": 5,
-   "detectMs": 310,
-   "openToReadyMs": 589,
+   "found": 4,
+   "detectMs": 120,
+   "openToReadyMs": 375,
    "heapMB": 8
   },
   "face-a-meta.png": {
    "boxes": [
     [
-     590,
-     172,
-     53,
-     53
+     229,
+     151,
+     300,
+     430
     ],
     [
-     215,
-     226,
-     350,
-     350
-    ],
-    [
-     43,
-     303,
-     52,
-     52
+     724,
+     15,
+     60,
+     75
     ]
    ],
    "size": "800x800",
    "expected": 1,
-   "found": 3,
-   "detectMs": 315,
-   "openToReadyMs": 523,
+   "found": 2,
+   "detectMs": 112,
+   "openToReadyMs": 358,
    "heapMB": 9
   },
   "face-b-meta.webp": {
    "boxes": [
     [
-     211,
-     226,
-     350,
-     350
+     215,
+     156,
+     307,
+     414
     ]
    ],
    "size": "800x800",
    "expected": 1,
    "found": 1,
-   "detectMs": 307,
-   "openToReadyMs": 545,
+   "detectMs": 118,
+   "openToReadyMs": 375,
    "heapMB": 11
   },
   "sky.jpg": {
@@ -229,52 +211,52 @@
    "size": "800x600",
    "expected": 0,
    "found": 0,
-   "detectMs": 194,
-   "openToReadyMs": 495,
+   "detectMs": 106,
+   "openToReadyMs": 369,
    "heapMB": 10
   },
   "mosaic-12mp.jpg": {
    "size": "4000x3000",
    "expected": 192,
-   "found": 185,
-   "detectMs": 517,
-   "openToReadyMs": 823,
-   "recall": 0.964,
+   "found": 192,
+   "detectMs": 788,
+   "openToReadyMs": 1052,
+   "recall": 1,
    "extraBoxes": 0,
-   "heapMB": 11
+   "heapMB": 10
   },
   "mosaic-12mp-large-faces.jpg": {
    "size": "4000x3000",
    "expected": 48,
-   "found": 48,
-   "detectMs": 513,
-   "openToReadyMs": 737,
+   "found": 57,
+   "detectMs": 789,
+   "openToReadyMs": 1029,
    "recall": 1,
-   "extraBoxes": 0,
+   "extraBoxes": 9,
    "heapMB": 10
   }
  },
  "page50": {
-  "pageLoadMsWithExtension": 103,
+  "pageLoadMsWithExtension": 60,
   "inspectOpenToReadyMs": {
-   "median": 492,
-   "p95": 658,
-   "max": 693
+   "median": 364,
+   "p95": 397,
+   "max": 467
   },
   "detectMs": {
-   "median": 245,
-   "p95": 364
+   "median": 111,
+   "p95": 125
   },
   "serviceWorkerHeapMB": null
  },
  "screenshot": {
   "faces": 4,
-  "detectMs": 636,
-  "insideMean": 41.6,
+  "detectMs": 143,
+  "insideMean": 46.23,
   "outsideMean": 0
  },
  "network": {
-  "requestsSeenInNetLog": 164,
+  "requestsSeenInNetLog": 162,
   "extensionRequestsToFixtureServer": 73,
   "extensionRequestsLeavingTheMachine": [],
   "extensionNonGetRequests": [],

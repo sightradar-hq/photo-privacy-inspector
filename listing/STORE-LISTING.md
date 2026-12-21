@@ -1,6 +1,6 @@
 # Store listing kit: Chrome Web Store and Edge Add-ons
 
-Everything to paste into the two developer dashboards. Package: `dist/photo-privacy-inspector-chrome-1.0.1.zip` (Chrome) and `dist/photo-privacy-inspector-edge-1.0.1.zip` (Edge); both are built by `npm run package` and attached to the GitHub release.
+Everything to paste into the two developer dashboards. Package: `dist/photo-privacy-inspector-chrome-1.1.0.zip` (Chrome) and `dist/photo-privacy-inspector-edge-1.1.0.zip` (Edge); both are built by `npm run package` and attached to the GitHub release.
 
 ## Name
 

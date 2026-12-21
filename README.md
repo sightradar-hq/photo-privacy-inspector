@@ -33,8 +33,8 @@ No `<all_urls>` at install, no content scripts, no `downloads` permission (files
 - `src/background.js`: menu items and the toolbar button. It opens the inspector window with the image address, or with a screenshot held in memory for a few seconds.
 - `src/inspector.js`: downloads the image bytes, reads metadata with [exifr](https://github.com/MikeKovarik/exifr), draws the editor, and saves files.
 - `src/lib/strip.js`: lossless metadata removal for JPEG, PNG and WebP. Other formats are re-saved by the browser as PNG.
-- `src/lib/detect.worker.js`: face detection in a module worker with [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector) and the BlazeFace short-range model (both Apache-2.0, bundled). Large photos are scanned in overlapping tiles so small faces are found, and the boxes are merged.
-- `src/lib/net-guard.js`: MediaPipe 1.5.0 contains a usage logger that would post metrics to a Google endpoint. The build patches its address out of the bundle, and this guard blocks every request from the detection worker that is not the extension's own files.
+- `src/lib/detect.worker.js`: face detection in a module worker with [face-kit](https://github.com/sightradar-hq/face-kit) (MIT): YuNet on overlapping tiles plus BlazeFace full-range, merged, so small faces in group photos are found. The WASM runtimes and models are bundled.
+- `src/lib/net-guard.js`: MediaPipe 1.5.0 (inside face-kit) contains a usage logger that would post metrics to a Google endpoint. The build patches its address out of the bundle, face-kit's own guard blocks it, and this guard blocks every request from the detection worker that is not the extension's own files.
 
 Faces can be missed when they are tiny, turned away or covered. Always look over the photo and add a box by hand where needed.
 

@@ -2,13 +2,18 @@
 
 | Component | Version | Licence | Where |
 |---|---|---|---|
-| MediaPipe Tasks Vision (`@mediapipe/tasks-vision`), JS bundle and WASM | 1.5.0 | Apache-2.0 | `vendor/mediapipe/` (LICENSE and NOTICE included) |
-| BlazeFace short-range face detector model (`blaze_face_short_range.tflite`, float16, v1) | 1 | Apache-2.0 | `models/` |
-| exifr | 7.1.3 | MIT | `vendor/exifr/` (LICENSE included) |
+| face-kit (`sightradar-face-kit`) | 0.1.0 | MIT | `vendor/face-kit/face-kit.js` |
+| MediaPipe Tasks Vision (bundled in face-kit), JS and WASM | 1.5.0 | Apache-2.0 | `vendor/face-kit/`, `vendor/face-kit/mediapipe/` |
+| ONNX Runtime Web (WASM) | 1.31 | MIT | `vendor/face-kit/ort/` |
+| YuNet face detector (`yunet_2023mar.onnx`, OpenCV Zoo) | 2023mar | MIT | `vendor/face-kit/models/` |
+| BlazeFace full-range face detector (`blaze_face_full_range.tflite`) | 1 | Apache-2.0 | `vendor/face-kit/models/` |
+| exifr | 7.1.3 | MIT | `vendor/exifr/` |
 
-Changes made to MediaPipe's bundle at build time (`scripts/vendor.mjs`):
-- its usage-metrics logger address is replaced with an inert `data:` URL, so it never sends anything;
-- its default WASM download address (a Google CDN) is removed; the extension always loads its own copy;
+Licence texts are in `vendor/face-kit/LICENSES/` and `vendor/exifr/LICENSE`; model details in `vendor/face-kit/MODELS.md`.
+
+Changes made at build time (`scripts/vendor.mjs`):
+- MediaPipe's usage-metrics logger address inside `face-kit.js` is replaced with an inert `data:` URL, so it never sends anything (face-kit's network guard blocks it as well);
+- MediaPipe's default WASM download address (a Google CDN) is removed; the extension always loads its own copy;
 - the source-map comment is removed.
 
-The detector model card lists surveillance and identity recognition as out of scope. This extension only counts and covers faces; it does not recognise anyone.
+The extension only counts and covers faces; it does not recognise anyone.
