@@ -195,11 +195,8 @@ test("a file Chrome cannot display (TIFF): metadata still shown, no crash", asyn
 });
 
 test("a site that blocks extensions: the window asks for that one site", async () => {
-  const { page, state } = await inspect(ext.context, ext.sw, `${srv.base}/nocors/face-a-gps.jpg`, { timeout: 15_000 }).catch(async (e) => {
-    const p = ext.context.pages().find((x) => x.url().includes("nocors"));
-    return { page: p, state: null, e };
-  });
-  const p = page || ext.context.pages().find((x) => x.url().includes("inspector.html") && x.url().includes("nocors"));
+  const { page: p, state } = await inspect(ext.context, ext.sw, `${srv.base}/nocors/face-a-gps.jpg`, { timeout: 15_000 });
+  expect(state.asking).toBe(true);
   await expect(p.locator("#allowSite")).toBeVisible();
   await expect(p.locator("#allowSite")).toContainText("127.0.0.1");
   await p.screenshot({ path: SHOTS + "permission-ask.png" });

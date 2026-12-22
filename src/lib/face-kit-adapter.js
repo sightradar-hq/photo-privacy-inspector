@@ -1,9 +1,7 @@
-// Thin adapter with the same shape as @sightradar/face-kit's detect():
+// Runs face-kit (github.com/sightradar-hq/face-kit) in a module worker, so the
+// page stays responsive:
 //   const kit = await createFaceKit(); await kit.detect(bitmap) => Face[]
 //   Face = { box: { x, y, w, h }, score, keypoints }
-// When face-kit is published, swap this file's internals for it; callers stay
-// the same. Detection runs in a dedicated module worker so the page stays
-// responsive.
 
 export async function createFaceKit() {
   const worker = new Worker(new URL("./detect.worker.js", import.meta.url), { type: "module" });
@@ -28,7 +26,12 @@ export async function createFaceKit() {
       worker.postMessage({ ...msg, id }, transfer);
     });
 
-  await call({ type: "warmup" });
+  try {
+    await call({ type: "warmup" });
+  } catch (err) {
+    worker.terminate();
+    throw err;
+  }
 
   return {
     /** @param {ImageBitmap} bitmap  a copy is transferred to the worker */

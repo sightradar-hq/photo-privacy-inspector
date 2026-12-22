@@ -14,6 +14,8 @@ const fkDir = new URL("face-kit/", out);
 execFileSync(process.execPath, [new URL("sightradar-face-kit/bin/face-kit-assets.mjs", nm).pathname, fkDir.pathname, "--no-embed", "--no-landmarks", "--no-webgpu"], { stdio: "inherit" });
 // The extension runs face-kit inside its own worker, so the prebuilt worker and the camera element are not needed.
 for (const f of ["face-kit.worker.js", "face-capture.js", "README.txt"]) rmSync(new URL(f, fkDir), { force: true });
+// The metadata functions and the face cover on their own (no models), for the inspector page and the unit tests.
+for (const f of ["lossless.js", "redact.js"]) cpSync(new URL("sightradar-face-kit/dist/standalone/" + f, nm), new URL(f, fkDir));
 // Patch face-kit.js (it bundles MediaPipe Tasks Vision 1.5.0):
 // 1. MediaPipe's usage logger posts metrics to a Google endpoint every 60 s.
 //    face-kit's network guard already blocks it in a worker; the address is

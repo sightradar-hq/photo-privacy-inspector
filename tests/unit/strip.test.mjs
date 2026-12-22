@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import exifr from "exifr";
-import { stripMetadata, detectFormat, webpMetadata } from "../../src/lib/strip.js";
+import { stripMetadataBytes as stripMetadata, detectFormat, webpMetadata } from "../../src/vendor/face-kit/lossless.js";
 
 const G = new URL("../fixtures/generated/", import.meta.url);
 const load = (n) => new Uint8Array(readFileSync(new URL(n, G)));

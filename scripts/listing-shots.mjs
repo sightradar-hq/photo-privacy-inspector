@@ -32,7 +32,7 @@ const shots = [];
   const { page } = await inspect(ext.context, ext.sw, `${base}/photos/group-gps.jpg`);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.evaluate(() => document.getElementById("preview").click()); // boxes only, no blur yet
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(700); // past the short lock after a save
   await page.screenshot({ path: OUT + "1-inspect-exif-gps-faces.png" });
   shots.push("1-inspect-exif-gps-faces.png");
   // 2. Blur faces and save
@@ -40,7 +40,7 @@ const shots = [];
   await page.evaluate(() => document.querySelector(".side").scrollTop = 0);
   await saveVia(page, "saveBlur");
   await page.evaluate(() => { const s = document.querySelector(".side"); s.scrollTop = s.scrollHeight; });
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(700); // past the short lock after a save
   await page.screenshot({ path: OUT + "2-blur-faces-and-save.png" });
   shots.push("2-blur-faces-and-save.png");
   await page.close();
@@ -60,7 +60,7 @@ const shots = [];
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.waitForFunction(() => window.__ppi && window.__ppi.ready);
   await page.selectOption("#style", "pixelate");
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(700); // past the short lock after a save
   await page.screenshot({ path: OUT + "3-screenshot-mode-pixelate.png" });
   shots.push("3-screenshot-mode-pixelate.png");
   await page.close();
@@ -82,7 +82,7 @@ const shots = [];
   await page.setViewportSize({ width: 1280, height: 800 });
   await saveVia(page, "saveClean");
   await page.evaluate(() => { const s = document.querySelector(".side"); s.scrollTop = s.scrollHeight; });
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(700); // past the short lock after a save
   await page.screenshot({ path: OUT + "5-save-without-metadata.png" });
   shots.push("5-save-without-metadata.png");
   await page.close();

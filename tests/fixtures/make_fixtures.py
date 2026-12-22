@@ -119,6 +119,23 @@ for i in range(50):
     html.append(f'<img src="img{i:02d}.jpg" alt="test {i}">')
 open(os.path.join(OUT, "page50", "index.html"), "w").write("\n".join(html))
 
+# A photo stored rotated as PNG: browsers turn it upright from its eXIf chunk
+buf = io.BytesIO(); face_b.crop((0, 0, 800, 600)).transpose(Image.ROTATE_90).save(buf, "PNG"); png = buf.getvalue()
+open(os.path.join(OUT, "face-b-rotated.png"), "wb").write(png[:33] + png_chunk(b"eXIf", exif_bytes(orientation=6)[6:]) + png[33:])
+# Animated GIF, AVIF (if this Pillow can), a JPEG with stray bytes between headers, an empty file, an SVG and a web page
+group.resize((300, 300)).save(os.path.join(OUT, "animated.gif"), save_all=True, append_images=[face_a.resize((300, 300))], duration=200, loop=0)
+try:
+    group.save(os.path.join(OUT, "group.avif"), "AVIF", quality=80)
+except Exception as e:
+    print("no AVIF fixture:", e)
+d = open(os.path.join(OUT, "face-a-gps.jpg"), "rb").read()
+at = 4 + struct.unpack(">H", d[4:6])[0]
+open(os.path.join(OUT, "damaged.jpg"), "wb").write(d[:at] + b"\0\0\0" + d[at:])
+open(os.path.join(OUT, "cut-off.jpg"), "wb").write(d[: len(d) * 6 // 10])
+open(os.path.join(OUT, "empty.jpg"), "wb").close()
+open(os.path.join(OUT, "logo.svg"), "w").write('<?xml version="1.0"?><!-- c --><svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><circle cx="40" cy="40" r="30"/></svg>')
+open(os.path.join(OUT, "login.html"), "w").write("<!doctype html><title>Log in</title>")
+
 json.dump({"group-gps.jpg": 4, "face-a-gps.jpg": 1, "face-b-rotated.jpg": 1, "group-progressive.jpg": 4,
            "face-a-meta.png": 1, "face-b-meta.webp": 1, "sky.jpg": 0, "mosaic-12mp.jpg": 192, "mosaic-12mp-large-faces.jpg": 48},
           open(os.path.join(OUT, "expected-faces.json"), "w"), indent=1)

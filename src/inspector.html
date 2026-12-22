@@ -10,27 +10,29 @@
   <header class="top">
     <img src="icons/icon-32.png" width="24" height="24" alt="">
     <div class="title">
-      <strong>Photo Privacy Inspector</strong>
+      <h1>Photo Privacy Inspector</h1>
       <span id="source" class="source"></span>
     </div>
-    <span class="trust" title="Open DevTools, then the Network tab, to check: the photo is never uploaded.">Runs on your device. Nothing is uploaded.</span>
+    <span class="trust" title="To check, open DevTools on this window and look at the Network tab: the photo is never uploaded.">Runs on your device. Nothing is uploaded.</span>
   </header>
 
   <main class="layout">
     <section class="stage-wrap">
-      <div id="notice" class="notice" hidden></div>
+      <div id="notice" class="notice" role="alert" hidden></div>
       <div id="stage" class="stage">
-        <canvas id="view" aria-label="Photo with face boxes"></canvas>
+        <canvas id="view" role="application" aria-label="Photo with boxes over faces" aria-describedby="editHint"></canvas>
         <div id="loading" class="loading">Loading the photo…</div>
       </div>
       <p class="hint" id="editHint" hidden>
         Drag on the photo to add a box. Drag a box to move it, drag a corner to resize it.
         Select a box and press Delete, or click its ×, to remove it.
+        <br>Keyboard: Enter adds a box, Page Down and Page Up pick one, the arrow keys move it, Shift and an arrow key resize it.
       </p>
+      <p id="live" class="sr-only" role="status" aria-live="polite"></p>
     </section>
 
     <aside class="side">
-      <section class="card" id="summaryCard">
+      <section class="card" id="summaryCard" hidden>
         <h2>What this photo gives away</h2>
         <ul id="chips" class="chips"></ul>
       </section>
@@ -76,8 +78,9 @@
             <button id="redetect" class="btn ghost small-btn" type="button">Detect again</button>
             <button id="clearBoxes" class="btn ghost small-btn" type="button">Remove all boxes</button>
           </div>
-          <button id="saveBlur" class="btn primary" type="button">Blur faces and save</button>
-          <p class="small muted">The blurred copy has no metadata either.</p>
+          <button id="saveBlur" class="btn primary" type="button" aria-describedby="blurHelp" disabled>Blur faces and save</button>
+          <p id="blurHelp" class="small"></p>
+          <p id="blurNote" class="small muted">The covered copy has no metadata either.</p>
         </div>
         <p id="saveStatus" class="status" role="status" aria-live="polite"></p>
       </section>

@@ -1,6 +1,6 @@
 // Read what a photo file says about itself, with exifr (MIT), on the device.
 import exifr from "../vendor/exifr/full.esm.mjs";
-import { detectFormat, webpMetadata } from "./strip.js";
+import { detectFormat, webpMetadata } from "../vendor/face-kit/lossless.js";
 
 const READ_OPTS = {
   tiff: true,
@@ -49,6 +49,7 @@ export async function readMetadata(input) {
   } catch {
     raw = {};
   }
+  delete raw.errors; // exifr's own notes about a damaged block, not photo data
   let gps = null;
   try {
     const g = await exifr.gps(input);
@@ -70,10 +71,20 @@ export const PRIVACY_FIELDS = [
   "gps", "camera", "lens", "serial", "date", "software", "owner", "description", "keywords",
 ];
 
+/**
+ * EXIF dates carry no time zone and exifr reads them as local time, so print
+ * local time: toISOString would move the hour for everyone outside UTC.
+ */
+function dateText(d) {
+  if (isNaN(d)) return "";
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
 function str(v) {
   if (v == null) return "";
   if (Array.isArray(v)) return v.map(str).filter(Boolean).join(", ");
-  if (v instanceof Date) return isNaN(v) ? "" : v.toISOString().replace("T", " ").replace(/\.\d+Z$/, "");
+  if (v instanceof Date) return dateText(v);
   if (typeof v === "object") {
     if ("value" in v) return str(v.value);
     return "";

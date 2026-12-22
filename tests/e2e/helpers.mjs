@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 export const ROOT = new URL("../../", import.meta.url).pathname;
 export const GEN = ROOT + "tests/fixtures/generated/";
 
-const TYPES = { ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".tif": "image/tiff", ".html": "text/html; charset=utf-8" };
+const TYPES = { ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".tif": "image/tiff", ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".gif": "image/gif", ".avif": "image/avif" };
 
 /** Local fixture server. /cors/* sends Access-Control-Allow-Origin: *, /nocors/* does not. Logs every request. */
 export function startServer() {
@@ -18,6 +18,9 @@ export function startServer() {
     req.on("end", () => {
       log.push({ method: req.method, url: req.url, bodyBytes: body, origin: req.headers.origin || null });
       const u = new URL(req.url, "http://x");
+      const st = u.pathname.match(/^\/status\/(\d+)\//);
+      if (st) return res.writeHead(+st[1], { "access-control-allow-origin": "*" }).end();
+      if (u.pathname.startsWith("/redirect/")) return res.writeHead(302, { location: `http://localhost:${server.address().port}/nocors/` + u.pathname.slice(10), "access-control-allow-origin": "*" }).end();
       const m = u.pathname.match(/^\/(cors|nocors|page|photos)\/(.+)$/);
       if (!m) return res.writeHead(404).end();
       const file = path.join(GEN, m[2] === "" ? "index.html" : m[2]);
@@ -32,7 +35,7 @@ export function startServer() {
 
 /** Copy of the built extension, optionally with extra manifest keys (tests only). */
 export function extensionCopy(extra = {}) {
-  const src = ROOT + "dist/chrome/";
+  const src = process.env.PPI_EXT ?? ROOT + "dist/chrome/"; // PPI_EXT: test another build
   const dir = mkdtempSync(path.join(tmpdir(), "ppi-ext-"));
   cpSync(src, dir, { recursive: true });
   const m = JSON.parse(readFileSync(dir + "/manifest.json", "utf8"));
@@ -40,7 +43,7 @@ export function extensionCopy(extra = {}) {
   return dir;
 }
 
-export async function launch(extDir, { netlog, extraArgs = [] } = {}) {
+export async function launch(extDir, { netlog, extraArgs = [], env, contextOptions = {} } = {}) {
   const userDir = mkdtempSync(path.join(tmpdir(), "ppi-profile-"));
   const args = [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, "--disable-features=DnsOverHttps"];
   args.push(...extraArgs);
@@ -51,6 +54,8 @@ export async function launch(extDir, { netlog, extraArgs = [] } = {}) {
     args,
     acceptDownloads: true,
     viewport: { width: 1280, height: 800 },
+    ...(env ? { env: { ...process.env, ...env } } : {}),
+    ...contextOptions,
   });
   let [sw] = context.serviceWorkers();
   if (!sw) sw = await context.waitForEvent("serviceworker");
@@ -64,10 +69,11 @@ export async function inspect(context, sw, srcUrl, { timeout = 120_000 } = {}) {
   const popup = context.waitForEvent("page", { predicate: (p) => p.url().includes("inspector.html"), timeout });
   await sw.evaluate((src) => self.__ppiTest.handleMenu({ menuItemId: "ppi-inspect-image", srcUrl: src, pageUrl: "" }, null), srcUrl);
   const page = await popup;
-  await page.waitForFunction(() => window.__ppi && (window.__ppi.ready || window.__ppi.error), null, { timeout });
+  await page.waitForFunction(() => window.__ppi && (window.__ppi.ready || window.__ppi.error || window.__ppi.asking), null, { timeout });
   const state = await page.evaluate(() => ({
     ready: window.__ppi.ready,
     error: window.__ppi.error,
+    asking: !!window.__ppi.asking,
     faces: window.__ppi.faces.map((f) => f.box),
     detectMs: window.__ppi.detectMs,
     summary: window.__ppi.meta?.summary,

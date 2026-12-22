@@ -1,15 +1,31 @@
 // Canvas box editor: shows the photo, the face boxes and a live preview of the
 // redaction. Boxes are kept in image pixels; the canvas is a scaled view.
-import { redact } from "./redact.js";
+import { redact } from "../vendor/face-kit/redact.js";
 
 const HANDLE = 8; // px on screen
 const MIN_BOX = 6; // px in the image
 
+/**
+ * What redact() needs for a box, scaled by k. A face found by the detector gets a soft oval that follows its
+ * eyes and mouth; an area drawn by hand is covered to its corners.
+ */
+export function coverOf(b, k = 1) {
+  const box = { x: b.x * k, y: b.y * k, w: b.w * k, h: b.h * k };
+  return b.keypoints ? { box, keypoints: b.keypoints.map(([x, y]) => [x * k, y * k]) } : box;
+}
+
+/** The same box after a move or a resize: eyes, nose and mouth move and stretch with it. */
+function reshaped(from, x, y, w, h) {
+  const keypoints = from.keypoints?.map(([px, py]) => [x + ((px - from.x) / (from.w || 1)) * w, y + ((py - from.y) / (from.h || 1)) * h]);
+  return { x, y, w, h, manual: true, ...(keypoints ? { keypoints } : {}) };
+}
+
 export class BoxEditor {
-  constructor(canvas, { onChange } = {}) {
+  constructor(canvas, { onChange, onSelect } = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.onChange = onChange || (() => {});
+    this.onSelect = onSelect || (() => {});
     this.boxes = [];
     this.selected = -1;
     this.preview = null;
@@ -22,10 +38,7 @@ export class BoxEditor {
     canvas.addEventListener("pointerup", (e) => this.up(e));
     canvas.addEventListener("pointercancel", (e) => this.up(e));
     canvas.addEventListener("keydown", (e) => {
-      if ((e.key === "Delete" || e.key === "Backspace") && this.selected >= 0) {
-        this.remove(this.selected);
-        e.preventDefault();
-      }
+      if (this.key(e)) e.preventDefault();
     });
     window.addEventListener("resize", () => this.layout());
   }
@@ -68,6 +81,52 @@ export class BoxEditor {
     this.draw();
   }
 
+  /** Everything the mouse can do, from the keyboard. Returns true when the key was used. */
+  key(e) {
+    if (!this.image || e.ctrlKey || e.metaKey || e.altKey) return false;
+    const W = this.image.width;
+    const H = this.image.height;
+    const b = this.boxes[this.selected];
+    if (e.key === "Enter") {
+      const s = Math.max(MIN_BOX, Math.round(Math.min(W, H) / 6));
+      this.boxes.push({ x: (W - s) / 2, y: (H - s) / 2, w: s, h: s, manual: true });
+      this.selected = this.boxes.length - 1;
+    } else if ((e.key === "PageDown" || e.key === "PageUp") && this.boxes.length) {
+      const n = this.boxes.length;
+      this.selected = e.key === "PageDown" ? (this.selected + 1) % n : (this.selected - 1 + n) % n;
+      this.draw();
+      this.onSelect(this.selected);
+      return true;
+    } else if ((e.key === "Delete" || e.key === "Backspace") && b) {
+      this.boxes.splice(this.selected, 1);
+      this.selected = Math.min(this.selected, this.boxes.length - 1);
+    } else if (/^Arrow/.test(e.key) && b) {
+      const step = Math.max(1, Math.round(8 / this.scale));
+      const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
+      const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+      if (e.shiftKey) {
+        this.boxes[this.selected] = reshaped(b, b.x, b.y, Math.max(MIN_BOX, Math.min(b.w + dx, W - b.x)), Math.max(MIN_BOX, Math.min(b.h + dy, H - b.y)));
+      } else {
+        this.boxes[this.selected] = reshaped(b, Math.max(0, Math.min(b.x + dx, W - b.w)), Math.max(0, Math.min(b.y + dy, H - b.h)), b.w, b.h);
+      }
+    } else {
+      return false;
+    }
+    this.changed();
+    return true;
+  }
+
+  /** Centre of a box's remove button, in image px: above the corner, or inside it at the photo's top or right edge. */
+  removeAt(b) {
+    const r = 9 / this.scale;
+    const gap = 2 / this.scale;
+    return {
+      r,
+      x: Math.min(b.x + b.w, this.image.width - r),
+      y: b.y - r - gap < r ? b.y + r + gap : b.y - r - gap,
+    };
+  }
+
   remove(i) {
     this.boxes.splice(i, 1);
     this.selected = -1;
@@ -94,8 +153,8 @@ export class BoxEditor {
     if (this.preview && this.boxes.length) {
       redact(
         ctx,
-        this.boxes.map((b) => ({ box: { x: b.x * k, y: b.y * k, w: b.w * k, h: b.h * k } })),
-        this.preview,
+        this.boxes.filter((b) => b.w > 0 && b.h > 0).map((b) => coverOf(b, k)),
+        { ...this.preview, unit: this.dpr },
       );
     }
     this.boxes.forEach((b, i) => {
@@ -117,17 +176,17 @@ export class BoxEditor {
       ])
         ctx.fillRect(cx - hs / 2, cy - hs / 2, hs, hs);
       // Remove button
-      const r = 9 * this.dpr;
-      const bx = x + w;
-      const by = y;
+      const at = this.removeAt(b);
+      const r = at.r * k;
+      const bx = at.x * k;
       ctx.beginPath();
-      ctx.arc(bx, by - r - 2 * this.dpr, r, 0, Math.PI * 2);
+      ctx.arc(bx, at.y * k, r, 0, Math.PI * 2);
       ctx.fillStyle = "#d92d20";
       ctx.fill();
       ctx.strokeStyle = "#fff";
       ctx.lineWidth = 2 * this.dpr;
       const d = r * 0.45;
-      const cy2 = by - r - 2 * this.dpr;
+      const cy2 = at.y * k;
       ctx.beginPath();
       ctx.moveTo(bx - d, cy2 - d);
       ctx.lineTo(bx + d, cy2 + d);
@@ -144,13 +203,11 @@ export class BoxEditor {
 
   hit(p) {
     const tol = HANDLE / this.scale;
-    const r = 9 / this.scale;
     for (let i = this.boxes.length - 1; i >= 0; i--) {
       const b = this.boxes[i];
       // remove button
-      const cx = b.x + b.w;
-      const cy = b.y - r - 2 / this.scale;
-      if (Math.hypot(p.x - cx, p.y - cy) <= r + 2 / this.scale) return { i, part: "remove" };
+      const at = this.removeAt(b);
+      if (Math.hypot(p.x - at.x, p.y - at.y) <= at.r + 2 / this.scale) return { i, part: "remove" };
       const corners = { nw: [b.x, b.y], ne: [b.x + b.w, b.y], sw: [b.x, b.y + b.h], se: [b.x + b.w, b.y + b.h] };
       for (const [name, [x, y]] of Object.entries(corners)) if (Math.abs(p.x - x) <= tol && Math.abs(p.y - y) <= tol) return { i, part: name };
       if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return { i, part: "move" };
@@ -159,7 +216,7 @@ export class BoxEditor {
   }
 
   down(e) {
-    if (!this.image) return;
+    if (!this.image || e.button) return;
     this.canvas.focus();
     this.canvas.setPointerCapture(e.pointerId);
     const p = this.point(e);
@@ -172,7 +229,7 @@ export class BoxEditor {
       this.selected = h.i;
       this.drag = { part: h.part, start: p, orig: { ...this.boxes[h.i] } };
     } else {
-      this.boxes.push({ x: p.x, y: p.y, w: 0, h: 0 });
+      this.boxes.push({ x: p.x, y: p.y, w: 0, h: 0, manual: true });
       this.selected = this.boxes.length - 1;
       this.drag = { part: "se", start: p, orig: { x: p.x, y: p.y, w: 0, h: 0 }, creating: true };
     }
@@ -210,8 +267,12 @@ export class BoxEditor {
     y = Math.max(0, Math.min(y, H - 1));
     w = Math.min(w, W - x);
     h = Math.min(h, H - y);
-    this.boxes[this.selected] = { x, y, w, h };
-    this.draw();
+    this.boxes[this.selected] = reshaped(orig, x, y, w, h);
+    // At most one redraw per frame: a crowd takes longer to draw than the mouse takes to move.
+    this.frame ??= requestAnimationFrame(() => {
+      this.frame = null;
+      this.draw();
+    });
   }
 
   up() {
