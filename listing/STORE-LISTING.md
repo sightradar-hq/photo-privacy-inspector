@@ -103,7 +103,7 @@ Photo Privacy Inspector handles one kind of data: the content of the images and 
 
 When you choose Inspect photo privacy on an image, the extension downloads that image from the site that hosts it and reads it inside the extension. If you gave it permission for that site, the site's cookies are sent with that download, as they are when the page itself loads the image. Screenshots are taken only when you click the toolbar button or the menu item. They are held in memory while the window is open and never stored.
 
-The extension does not send images, metadata, face data or screenshots to us or to anyone else. We receive nothing. It has no analytics, no tracking, no account and no remote code. It covers faces; it does not recognise people. It stores your chosen blur style and padding in the browser's local storage, and keeps the address of the image you opened for as long as its window is open. Files you save go to your own downloads folder.
+The extension does not upload images, metadata, face data or screenshots, to us or to anyone else. We receive nothing. It has no analytics, no tracking, no account and no remote code. It covers faces; it does not recognise people. It stores your chosen blur style and padding in the browser's local storage, and keeps the address of the image you opened for as long as its window is open. Files you save go to your own downloads folder.
 
 You control access: you can refuse the permission for a site, remove it at any time on the extension's details page in your browser, and delete everything the extension stored by removing the extension.
 
