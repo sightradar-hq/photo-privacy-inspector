@@ -2,7 +2,7 @@ import { readMetadata, mapLink, formatCoords } from "./lib/metadata.js";
 import { stripMetadataBytes, detectFormat, LOSSLESS_FORMATS } from "./vendor/face-kit/lossless.js";
 import { createFaceKit } from "./lib/face-kit-adapter.js";
 import { redact } from "./vendor/face-kit/redact.js";
-import { BoxEditor, coverOf } from "./lib/editor.js";
+import { BoxEditor, coverOf, coverStyle } from "./lib/editor.js";
 
 const SITE = "https://sightradar.com";
 const UTM = "utm_source=tool&utm_medium=chrome-extension";
@@ -45,9 +45,10 @@ const editor = new BoxEditor($("view"), {
   onSelect: (i) => announce(`Box ${i + 1} of ${editor.boxes.length} selected`),
 });
 const countText = () => (editor.boxes.length === 1 ? "1 box" : `${editor.boxes.length} boxes`);
+const SENSITIVE = "For a sensitive photo use the black box or Pixelate, and check the copy before you share it.";
 const announce = (text) => ($("live").textContent = text);
 const redrawPreview = () =>
-  editor.setPreview($("preview").checked ? { style: $("style").value, pad: Number($("pad").value) } : null);
+  editor.setPreview($("preview").checked ? coverStyle($("style").value, Number($("pad").value)) : null);
 $("style").addEventListener("change", () => {
   savePrefs();
   redrawPreview();
@@ -373,7 +374,7 @@ async function main() {
     $("cleanNote").textContent = "Removes EXIF, GPS, XMP and IPTC. " + (lossless
       ? "The picture itself is copied as is, not re-compressed."
       : `A ${state.format === "unknown" ? "file of this type" : state.format.toUpperCase() + " file"} is saved as a PNG${state.animated ? " of its first frame" : ""}.`);
-    if (state.animated) $("blurNote").textContent = "This picture is animated. The covered copy is a still picture of its first frame, without metadata.";
+    if (state.animated) $("blurNote").textContent = "This picture is animated. The covered copy is a still picture of its first frame, without metadata. " + SENSITIVE;
   }
   renderMeta();
   renderChips();
@@ -561,7 +562,7 @@ async function saveBlurred() {
   ctx.drawImage(state.bitmap, 0, 0);
   const boxes = editor.boxes;
   // Everything scales with the face, so the saved file looks like the preview at any size.
-  redact(ctx, boxes.map((b) => coverOf(b)), { style: $("style").value, pad: Number($("pad").value), unit: Math.max(1, 1 / editor.scale) });
+  redact(ctx, boxes.map((b) => coverOf(b)), { ...coverStyle($("style").value, Number($("pad").value)), unit: Math.max(1, 1 / editor.scale) });
   const type = mode === "screenshot" ? "image/png" : state.format === "jpeg" ? "image/jpeg" : state.format === "webp" ? "image/webp" : "image/png";
   const out = new Uint8Array(await (await encodeCanvas(c, type)).arrayBuffer());
   const check = await verifyClean(out);
@@ -576,7 +577,7 @@ async function saveBlurred() {
     verified: true,
     // For the tests: nothing outside these areas may change.
     boxes: boxes.map((b) => {
-      const g = 0.75 * Number($("pad").value) + 0.25;
+      const g = 1.2 * Number($("pad").value) + 0.55; // the widest cover: a turned head in whole blocks
       return { x: Math.max(0, b.x - b.w * g), y: Math.max(0, b.y - b.h * g), w: b.w * (1 + 2 * g), h: b.h * (1 + 2 * g) };
     }),
   };

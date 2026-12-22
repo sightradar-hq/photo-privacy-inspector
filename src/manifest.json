@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SightRadar Photo Privacy Inspector: EXIF and face blur",
   "short_name": "Photo Privacy",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Right-click any image to see its EXIF data and GPS location, count faces on your device, then strip metadata or blur faces.",
   "homepage_url": "https://sightradar.com/tools/photo-privacy-inspector",
   "minimum_chrome_version": "116",

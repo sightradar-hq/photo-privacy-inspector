@@ -1,6 +1,6 @@
 # Store listing kit: Chrome Web Store and Edge Add-ons
 
-Everything to paste into the two developer dashboards. Package: `dist/photo-privacy-inspector-chrome-1.2.0.zip` (Chrome) and `dist/photo-privacy-inspector-edge-1.2.0.zip` (Edge); both are built by `npm run package` and attached to the GitHub release.
+Everything to paste into the two developer dashboards. Package: `dist/photo-privacy-inspector-chrome-1.2.1.zip` (Chrome) and `dist/photo-privacy-inspector-edge-1.2.1.zip` (Edge); both are built by `npm run package` and attached to the GitHub release.
 
 ## Name
 
@@ -46,6 +46,7 @@ Good to know
 • Faces can be missed when they are tiny, turned away or covered. Look over the photo and add a box where needed.
 • Many social networks remove GPS data when you upload, but personal sites, forums, file shares and messaging downloads often keep it.
 • Chrome cannot display HEIC and TIFF photos, so you see their metadata but cannot blur them here.
+• The blur is made to look natural. For a sensitive photo use the black box or Pixelate. No cover is a promise that nobody can recognise a person: hair, clothes and the place can still give someone away. Check every photo before you share it.
 • Animated pictures are saved as a still picture when you cover faces.
 • Images that exist only inside a page (some chat and photo apps) have no file to read. Use the screenshot mode for those.
 

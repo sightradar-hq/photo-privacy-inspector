@@ -67,3 +67,13 @@ test("non-lossless formats return null (re-encoded by the browser instead)", () 
   assert.equal(stripMetadata(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0])), null);
 });
 
+
+test("pixel blocks always use the larger, stronger size; the other styles keep their default", async () => {
+  const { coverStyle } = await import("../../src/lib/editor.js");
+  assert.deepEqual(coverStyle("pixelate", 0.2), { style: "pixelate", pad: 0.2, strength: "strong" });
+  assert.deepEqual(coverStyle("blur", 0.2), { style: "blur", pad: 0.2 });
+  assert.deepEqual(coverStyle("box", 0), { style: "box", pad: 0 });
+  // Nobody may call redact() with a style that did not go through coverStyle.
+  const src = readFileSync(new URL("../../src/inspector.js", import.meta.url), "utf8");
+  assert.equal(src.match(/style: \$\("style"\)\.value/g).length, 1, "only the saved preference reads the style directly");
+});

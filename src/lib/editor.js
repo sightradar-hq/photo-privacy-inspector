@@ -14,6 +14,11 @@ export function coverOf(b, k = 1) {
   return b.keypoints ? { box, keypoints: b.keypoints.map(([x, y]) => [x * k, y * k]) } : box;
 }
 
+/** How to draw a style. Pixel blocks always use face-kit's "strong", the larger blocks: smaller ones hide less. */
+export function coverStyle(style, pad) {
+  return style === "pixelate" ? { style, pad, strength: "strong" } : { style, pad };
+}
+
 /** The same box after a move or a resize: eyes, nose and mouth move and stretch with it. */
 function reshaped(from, x, y, w, h) {
   const keypoints = from.keypoints?.map(([px, py]) => [x + ((px - from.x) / (from.w || 1)) * w, y + ((py - from.y) / (from.h || 1)) * h]);

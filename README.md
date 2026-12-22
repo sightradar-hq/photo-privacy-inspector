@@ -6,7 +6,7 @@ A free, open-source Chrome and Edge extension. Right-click any image on the web 
 - **GPS check:** shows the coordinates stored in the photo. A map link opens only if you click it; no map is loaded before that.
 - **Face count on your device:** finds faces with a small model bundled in the extension, including small faces in group photos.
 - **Save without metadata:** removes EXIF, GPS, XMP, IPTC and comments. For JPEG, PNG and WebP the picture data is copied as is, so there is no quality loss. The saved file is re-read to check nothing is left.
-- **Blur faces and save:** a soft blur in the shape of the face, pixel blocks or a black box. Hair and background stay sharp. Add, move, resize or delete boxes by hand before you save.
+- **Blur faces and save:** a soft blur in the shape of the face, pixel blocks or a black box. Hair and background stay sharp. For a sensitive photo use the black box, which keeps nothing of the covered area, or Pixelate. Add, move, resize or delete boxes by hand before you save.
 - **Screenshot mode:** click the toolbar button (or "Blur faces in a screenshot of this page") to capture the visible tab, cover the faces and download a PNG. It needs no site permission.
 
 Runs on your device. Photos are not uploaded anywhere. There is no account, no analytics and no remote code. To check it yourself, open DevTools on the extension's window, then the Network tab: the only network request is the download of the image you chose.
@@ -37,6 +37,8 @@ No `<all_urls>` at install, no content scripts, no `downloads` permission (files
 - `src/lib/net-guard.js`: MediaPipe 1.5.0 (inside face-kit) contains a usage logger that would post metrics to a Google endpoint. The build patches its address out of the bundle, face-kit's own guard blocks it, and this guard blocks every request from the detection worker that is not the extension's own files.
 
 Limits: images that exist only inside a page (`blob:` addresses, some chat and photo apps), CSS background images and videos have no file the extension can read. Use the screenshot mode for those.
+
+No cover is a promise that nobody can recognise a person: hair, clothes and the place can still give someone away. Check every photo before you share it.
 
 Faces can be missed when they are tiny, turned away or covered. Always look over the photo and add a box by hand where needed.
 

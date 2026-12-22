@@ -34,7 +34,8 @@ self.onmessage = async (e) => {
     if (type === "detect") {
       const kit = await getKit();
       const t0 = performance.now();
-      const faces = await kit.detect(bitmap, { minFacePx: 20, tiles: "auto", ...opts });
+      // 0.5 instead of face-kit's 0.6: here a missed face is worse than a spot too many, and boxes can be removed.
+      const faces = await kit.detect(bitmap, { minFacePx: 20, tiles: "auto", minScore: 0.5, ...opts });
       bitmap.close?.();
       const blocked = [...new Set([...guardBlocked(), ...kitBlocked()])];
       self.postMessage({ id, ok: true, faces: faces.map(({ box, score, keypoints }) => ({ box, score, keypoints })), ms: Math.round(performance.now() - t0), blocked });
