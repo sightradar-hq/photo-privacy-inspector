@@ -30,7 +30,7 @@ Right-click any image on a web page and choose "Inspect photo privacy". A window
 • how many faces are in the photo, found on your device
 
 Then save a safe copy:
-• Save without metadata: removes EXIF, GPS, XMP, IPTC and comments. For JPEG, PNG and WebP the picture data is copied as is, so there is no quality loss. The saved file is re-read to check nothing is left.
+• Save without metadata: removes EXIF, GPS, XMP, IPTC and comments. For JPEG, PNG and WebP the picture data is copied as is, so there is no quality loss. The saved file is re-read to check nothing is left. Only the colour profile and, for a sideways photo, the note that turns it upright stay, so the picture looks the same.
 • Blur faces and save: a soft blur that follows the face, pixel blocks or a black box. Detected faces are marked for you; add, move, resize or delete boxes by hand before saving. The copy has no metadata either.
 
 Screenshot mode: click the toolbar button, or right-click a page and choose "Blur faces in a screenshot of this page". The visible part of the tab is captured, faces are found, you adjust the boxes, and you download a PNG. Good for bug reports, slides and social posts.
@@ -93,6 +93,7 @@ Shows the privacy-relevant data inside an image (metadata such as GPS location, 
   - I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
   - I do not use or transfer user data to determine creditworthiness or for lending purposes.
 - **Remote code:** choose "No, I am not using remote code".
+- **Trader status** (account page): Google asks whether you are a trader. A trader is anyone who acts for a business; the listing links to a paid product. Only the account owner can answer. Google verifies a trader's legal name and contact details and shows them to users.
 - **Privacy policy URL:** `https://sightradar.com/tools/photo-privacy-inspector#privacy-policy`
 
 ## Privacy policy text
@@ -124,7 +125,7 @@ All screenshots use synthetic faces (none of these people exist) and made-up met
 | `images/1-inspect-exif-gps-faces.png` | 1280x800 | Screenshot 1 |
 | `images/2-blur-faces-and-save.png` | 1280x800 | Screenshot 2 |
 | `images/3-screenshot-mode-pixelate.png` | 1280x800 | Screenshot 3 |
-| `images/4-small-faces-12mp.png` | 1280x800 | Screenshot 4 |
+| `images/4-many-faces-black-box.png` | 1280x800 | Screenshot 4 |
 | `images/5-save-without-metadata.png` | 1280x800 | Screenshot 5 |
 | `images/promo-small-440x280.png` | 440x280 | Small promo tile (optional, shown in search and category pages) |
 | `images/promo-marquee-1400x560.png` | 1400x560 | Marquee promo tile (optional) |

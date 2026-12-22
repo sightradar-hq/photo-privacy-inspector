@@ -33,6 +33,17 @@ The unzipped Chrome package, served with the extension's own content security po
 | Service worker asleep, then a right-click | opens | opens | opens |
 | Browser restarted: menu and permission still there | yes | yes | yes |
 
+## The released 1.2.1 package with real clicks
+
+A second, independent run on 22 December 2026 with the public 1.2.1 downloads. Installed through the extensions page ("Load unpacked"), used with real mouse and keyboard, files saved to the normal downloads folder. Chromium 161 and Microsoft Edge 159, both on Linux: the same result in both.
+
+- Right-click on an image, right-click on a page (Edge), and the toolbar button: all open the window.
+- Image on another site: the browser's own dialog, refused (nothing is read, a clear message), then allowed.
+- Saved files checked from the outside: Blur, Pixelate and Black box on 10 faces, JPEG, PNG and WebP, a sideways photo, a file with a second picture inside, 24 megapixels. No planted text, GPS, thumbnail or second picture was left in any saved file, and the face detail was gone. The clean copy has exactly the same pixels as the original.
+- No face found: saving is off until a box is drawn; a drawn box is covered.
+- Browser network log: the only requests of the extension are downloads of the chosen images.
+- The package built again from the tag has the same 33 files.
+
 ## End-to-end suites
 
 `tests/e2e/extension.spec.mjs` (17 tests) and `newuser.spec.mjs` (21 tests) ran in headless Chromium during the development of 1.2.0. The first passed in full. In the second, 19 passed and the two accessibility tests found a missing main heading, which was then added; the accessibility checks above are on the released package. All 21 fail on version 1.1.1.

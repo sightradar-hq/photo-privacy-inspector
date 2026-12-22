@@ -17,6 +17,7 @@ for i,(x,y) in enumerate([(0,0),(450,0),(0,450),(450,450)]):
     g.crop((x,y,x+450,y+450)).save("${GEN}t%d.jpg"%(i+1),quality=90)
 `]);
 copyFileSync(ROOT + "tests/listing/team.html", GEN + "team.html");
+for (const f of ["twelve.jpg", "portrait-gps.jpg"]) copyFileSync(ROOT + "tests/listing/" + f, GEN + f);
 
 const srv = await startServer();
 const port = new URL(srv.base).port;
@@ -66,20 +67,22 @@ const shots = [];
   await page.close();
   await tab.close();
 }
-// 4. Group photo with small faces, black boxes
+// 4. Many people, black boxes
 {
-  const { page } = await inspect(ext.context, ext.sw, `${base}/photos/mosaic-12mp.jpg`);
+  const { page } = await inspect(ext.context, ext.sw, `${base}/photos/twelve.jpg`);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.selectOption("#style", "box");
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: OUT + "4-small-faces-12mp.png" });
-  shots.push("4-small-faces-12mp.png");
-  // 5. Save without metadata
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: OUT + "4-many-faces-black-box.png" });
+  shots.push("4-many-faces-black-box.png");
   await page.close();
 }
+// 5. Save without metadata: the picture stays as it is, so no covers in the view
 {
-  const { page } = await inspect(ext.context, ext.sw, `${base}/photos/face-a-gps.jpg`);
+  const { page } = await inspect(ext.context, ext.sw, `${base}/photos/portrait-gps.jpg`);
   await page.setViewportSize({ width: 1280, height: 800 });
+  await page.selectOption("#style", "blur");
+  await page.evaluate(() => document.getElementById("preview").click());
   await saveVia(page, "saveClean");
   await page.evaluate(() => { const s = document.querySelector(".side"); s.scrollTop = s.scrollHeight; });
   await page.waitForTimeout(700); // past the short lock after a save
